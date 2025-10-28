@@ -1,0 +1,269 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Student {
+    int id;
+    char name[50];
+    char department[50];
+    float gpa;
+    struct Student *prev;
+    struct Student *next;
+} Student;
+
+Student *head = NULL, *tail = NULL;
+
+// Utility: clear input buffer
+void clearBuffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+
+// Trim newline from fgets
+void trimNewline(char *str) {
+    str[strcspn(str, "\n")] = '\0';
+}
+
+void insertStudent(int id, char name[], char dept[], float gpa) {
+    Student *newNode = (Student *)malloc(sizeof(Student));
+    newNode->id = id;
+    strcpy(newNode->name, name);
+    strcpy(newNode->department, dept);
+    newNode->gpa = gpa;
+    newNode->next = NULL;
+    newNode->prev = NULL;
+
+    if (head == NULL) {
+        head = tail = newNode;
+    } else {
+        tail->next = newNode;
+        newNode->prev = tail;
+        tail = newNode;
+    }
+    printf("✅ Student record added successfully.\n");
+}
+
+void deleteStudent(int id) {
+    if (head == NULL) {
+        printf("⚠️ No records available.\n");
+        return;
+    }
+
+    Student *temp = head;
+    while (temp != NULL && temp->id != id)
+        temp = temp->next;
+
+    if (temp == NULL) {
+        printf("❌ Student with ID %d not found.\n", id);
+        return;
+    }
+
+    if (temp->prev)
+        temp->prev->next = temp->next;
+    else
+        head = temp->next;
+
+    if (temp->next)
+        temp->next->prev = temp->prev;
+    else
+        tail = temp->prev;
+
+    free(temp);
+    printf("🗑️ Record deleted successfully.\n");
+}
+
+void searchByID(int id) {
+    Student *temp = head;
+    while (temp) {
+        if (temp->id == id) {
+            printf("🎓 ID: %d | Name: %s | Dept: %s | GPA: %.2f\n",
+                   temp->id, temp->name, temp->department, temp->gpa);
+            return;
+        }
+        temp = temp->next;
+    }
+    printf("❌ Record not found.\n");
+}
+
+void searchByName(char name[]) {
+    Student *temp = head;
+    while (temp) {
+        if (strcmp(temp->name, name) == 0) {
+            printf("🎓 ID: %d | Name: %s | Dept: %s | GPA: %.2f\n",
+                   temp->id, temp->name, temp->department, temp->gpa);
+            return;
+        }
+        temp = temp->next;
+    }
+    printf("❌ Record not found.\n");
+}
+
+void displayAll() {
+    Student *temp = head;
+    if (!temp) {
+        printf("⚠️ No records to display.\n");
+        return;
+    }
+    printf("\n📘 --- Student Records ---\n");
+    while (temp) {
+        printf("ID: %d | Name: %s | Dept: %s | GPA: %.2f\n",
+               temp->id, temp->name, temp->department, temp->gpa);
+        temp = temp->next;
+    }
+}
+
+void reverseDisplay() {
+    Student *temp = tail;
+    if (!temp) {
+        printf("⚠️ No records to display.\n");
+        return;
+    }
+    printf("\n📗 --- Reverse Student Records ---\n");
+    while (temp) {
+        printf("ID: %d | Name: %s | Dept: %s | GPA: %.2f\n",
+               temp->id, temp->name, temp->department, temp->gpa);
+        temp = temp->prev;
+    }
+}
+
+Student* cloneList() {
+    if (head == NULL) {
+        printf("⚠️ No records to clone.\n");
+        return NULL;
+    }
+
+    Student *cloneHead = NULL, *cloneTail = NULL;
+    Student *temp = head;
+
+    while (temp) {
+        Student *newNode = (Student *)malloc(sizeof(Student));
+        *newNode = *temp;  
+        newNode->next = NULL;
+        newNode->prev = NULL;
+
+        if (cloneHead == NULL)
+            cloneHead = cloneTail = newNode;
+        else {
+            cloneTail->next = newNode;
+            newNode->prev = cloneTail;
+            cloneTail = newNode;
+        }
+
+        temp = temp->next;
+    }
+
+    printf("📂 List cloned successfully.\n");
+    return cloneHead;
+}
+
+void averageGPA() {
+    Student *temp = head;
+    if (!temp) {
+        printf("⚠️ No records available.\n");
+        return;
+    }
+    float sum = 0;
+    int count = 0;
+    while (temp) {
+        sum += temp->gpa;
+        count++;
+        temp = temp->next;
+    }
+    printf("📊 Average GPA = %.2f\n", sum / count);
+}
+
+int main() {
+    int choice, id;
+    char name[50], dept[50];
+    float gpa;
+    Student *backup = NULL;
+
+    while (1) {
+        printf("\n========= Student Academic Record Management =========\n");
+        printf("1. Insert Student\n");
+        printf("2. Delete Student\n");
+        printf("3. Search by ID\n");
+        printf("4. Search by Name\n");
+        printf("5. Display All Records\n");
+        printf("6. Reverse Display\n");
+        printf("7. Clone List\n");
+        printf("8. Calculate Average GPA\n");
+        printf("9. Exit\n");
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1) {
+            printf("❌ Invalid input. Try again.\n");
+            clearBuffer();
+            continue;
+        }
+
+        clearBuffer(); // clear leftover newline
+
+        switch (choice) {
+            case 1:
+                printf("Enter ID: ");
+                scanf("%d", &id);
+                clearBuffer();
+
+                printf("Enter Name: ");
+                fgets(name, sizeof(name), stdin);
+                trimNewline(name);
+
+                printf("Enter Department: ");
+                fgets(dept, sizeof(dept), stdin);
+                trimNewline(dept);
+
+                printf("Enter GPA: ");
+                scanf("%f", &gpa);
+                clearBuffer();
+
+                insertStudent(id, name, dept, gpa);
+                break;
+
+            case 2:
+                printf("Enter ID to delete: ");
+                scanf("%d", &id);
+                clearBuffer();
+                deleteStudent(id);
+                break;
+
+            case 3:
+                printf("Enter ID to search: ");
+                scanf("%d", &id);
+                clearBuffer();
+                searchByID(id);
+                break;
+
+            case 4:
+                printf("Enter Name to search: ");
+                fgets(name, sizeof(name), stdin);
+                trimNewline(name);
+                searchByName(name);
+                break;
+
+            case 5:
+                displayAll();
+                break;
+
+            case 6:
+                reverseDisplay();
+                break;
+
+            case 7:
+                backup = cloneList();
+                break;
+
+            case 8:
+                averageGPA();
+                break;
+
+            case 9:
+                printf("👋 Exiting...\n");
+                exit(0);
+
+            default:
+                printf("❌ Invalid choice. Try again.\n");
+        }
+    }
+    return 0;
+}
